@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -502,41 +501,7 @@ app.delete('/api/mappings/:id/', requireAuth, async (req: AuthRequest, res: Resp
 });
 
 // ---------------------------------------------------------------------------
-// 5. Read-only Django Assignment Source Viewer Endpoint
-// ---------------------------------------------------------------------------
-
-const DJANGO_DIR = path.resolve(process.env.VERCEL ? process.cwd() : __dirname, 'django_backend');
-
-function collectDjangoFiles(dir: string, acc: { path: string; content: string }[]) {
-  if (!fs.existsSync(dir)) return;
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    if (entry.name === '__pycache__' || entry.name.startsWith('.')) continue;
-    const full = path.resolve(dir, entry.name);
-    if (!full.startsWith(DJANGO_DIR + path.sep)) continue;
-    if (entry.isDirectory()) {
-      collectDjangoFiles(full, acc);
-    } else if (entry.isFile()) {
-      const rel = path.relative(DJANGO_DIR, full).replace(/\\/g, '/');
-      acc.push({
-        path: rel,
-        content: fs.readFileSync(full, 'utf8'),
-      });
-    }
-  }
-}
-
-app.get('/api/django-files/', (_req: Request, res: Response) => {
-  try {
-    const files: { path: string; content: string }[] = [];
-    collectDjangoFiles(DJANGO_DIR, files);
-    files.sort((a, b) => a.path.localeCompare(b.path));
-    res.status(200).json({ files });
-  } catch (error) {
-    sendServerError(res, 'Failed to load Django project files.', error);
-  }
-});
-
+// Health check
 app.get('/api/health/', (_req: Request, res: Response) => {
   res.status(200).json({
     ok: true,

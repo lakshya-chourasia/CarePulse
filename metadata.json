@@ -1,6 +1,0 @@
-{
-  "name": "CarePulse Healthcare Backend",
-  "description": "PostgreSQL-backed healthcare backend and operations console with JWT authentication, patient and doctor management, patient-doctor mappings, live API client, and Django REST Framework codebase.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

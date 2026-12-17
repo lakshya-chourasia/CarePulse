@@ -35,8 +35,6 @@ const TAB_LABELS: Record<WorkspaceTab, string> = {
   patients: 'Patients',
   doctors: 'Doctors',
   mappings: 'Patient-Doctor Mappings',
-  'api-client': 'Patients',
-  'django-source': 'Patients',
   profile: 'Profile',
 };
 

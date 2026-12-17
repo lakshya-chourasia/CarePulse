@@ -1,5 +1,5 @@
 {
-  "name": "react-example",
+  "name": "carepulse",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,12 +8,12 @@
     "start": "tsx server.ts",
     "build": "esbuild server.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outfile=api/handler.mjs && vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "bundle:api": "esbuild server.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outfile=api/handler.mjs"
+    "bundle:api": "esbuild server.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outfile=api/handler.mjs",
+    "test": "node --import tsx --test src/lib/*.test.ts"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/pg": "^8.23.1",

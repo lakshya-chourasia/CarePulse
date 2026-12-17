@@ -6,3 +6,11 @@ coverage/
 *.log
 .env*
 !.env.example
+
+.vercel/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.tsbuildinfo

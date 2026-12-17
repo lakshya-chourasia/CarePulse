@@ -1,6 +1,5 @@
 import type {
   AuthUser,
-  DjangoSourceFile,
   Doctor,
   MappingRecord,
   Patient,
@@ -250,57 +249,4 @@ export function createMappingRecord(
 
 export function deleteMappingRecord(token: string, id: number): Promise<void> {
   return requestJson<void>(`/api/mappings/${id}/`, { method: 'DELETE' }, token);
-}
-
-export function fetchDjangoSourceFiles(): Promise<{ files: DjangoSourceFile[] }> {
-  return requestJson<{ files: DjangoSourceFile[] }>('/api/django-files/', {
-    method: 'GET',
-  });
-}
-
-export async function runRawApiRequest(
-  method: string,
-  url: string,
-  bodyText: string,
-  token: string | null,
-): Promise<{
-  status: number;
-  statusText: string;
-  durationMs: number;
-  body: string;
-}> {
-  const start = performance.now();
-  const headers = new Headers();
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-  const hasBody = method !== 'GET' && method !== 'DELETE' && bodyText.trim().length > 0;
-  if (hasBody) {
-    headers.set('Content-Type', 'application/json');
-  }
-
-  const res = await fetch(url.replace(/\/$/, ""), {
-    method,
-    headers,
-    body: hasBody ? bodyText : undefined,
-  });
-  const durationMs = Math.round(performance.now() - start);
-  const rawText = await res.text();
-  let formatted = rawText;
-  if (rawText) {
-    try {
-      formatted = JSON.stringify(JSON.parse(rawText), null, 2);
-    } catch {
-      formatted = rawText;
-    }
-  } else {
-    formatted = '(No response body)';
-  }
-
-  return {
-    status: res.status,
-    statusText: res.statusText,
-    durationMs,
-    body: formatted,
-  };
 }

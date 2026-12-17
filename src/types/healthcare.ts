@@ -72,15 +72,4 @@ export interface PatientMappingsResponse {
   assigned_doctors: PatientAssignedDoctor[];
 }
 
-export interface DjangoSourceFile {
-  path: string;
-  content: string;
-}
-
-export type WorkspaceTab =
-  | 'patients'
-  | 'doctors'
-  | 'mappings'
-  | 'api-client'
-  | 'django-source'
-  | 'profile';
+export type WorkspaceTab = 'patients' | 'doctors' | 'mappings' | 'profile';
