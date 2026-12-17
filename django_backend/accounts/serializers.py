@@ -66,9 +66,11 @@ class LoginSerializer(serializers.Serializer):
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
+    authProvider = serializers.ReadOnlyField(source='auth_provider', default='jwt')
+
     class Meta:
         model = User
-        fields = ('id', 'name', 'email', 'created_at')
+        fields = ('id', 'name', 'email', 'created_at', 'authProvider')
         read_only_fields = ('id', 'email', 'created_at')
 
     def validate_name(self, value):

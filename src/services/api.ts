@@ -18,6 +18,24 @@ export class ApiError extends Error {
   }
 }
 
+// Django uses snake_case while the workspace also supports the local Node API.
+function workspaceRecord(row: Record<string, unknown>) {
+  const result: Record<string, unknown> = {};
+  const camel = (key: string) => key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+  for (const [key, value] of Object.entries(row)) {
+    result[camel(key)] = value;
+  }
+  if ('created_by' in row) result.createdById = row.created_by;
+  if ('doctor_details' in row) {
+    result.doctorId = row.doctor;
+    result.patientId = row.patient;
+    for (const [key, value] of Object.entries(row.doctor_details as Record<string, unknown>)) {
+      result[camel('doctor_' + key)] = value;
+    }
+  }
+  return result;
+}
+
 async function requestJson<T>(
   url: string,
   options: RequestInit = {},
@@ -47,17 +65,20 @@ async function requestJson<T>(
   }
 
   if (!res.ok) {
-    const message =
-      typeof parsed.error === 'string'
-        ? parsed.error
-        : `Request failed with status ${res.status}`;
-    const details =
-      parsed.details && typeof parsed.details === 'object'
-        ? (parsed.details as Record<string, string>)
-        : undefined;
-    throw new ApiError(message, res.status, details);
+    const fields = Object.fromEntries(Object.entries(parsed)
+      .filter(([, value]) => Array.isArray(value))
+      .map(([key, value]) => [key, String(value)]));
+    const message = String(parsed.error ?? parsed.detail ?? Object.values(fields)[0]
+      ?? `Request failed with status ${res.status}`);
+    throw new ApiError(message, res.status, (parsed.details ?? fields) as Record<string, string>);
   }
 
+  if (Array.isArray(parsed)) return parsed.map(workspaceRecord) as T;
+  if (Array.isArray(parsed.assigned_doctors)) {
+    parsed.assigned_doctors = parsed.assigned_doctors.map(workspaceRecord);
+  } else if ('id' in parsed) {
+    return workspaceRecord(parsed) as T;
+  }
   return parsed as unknown as T;
 }
 

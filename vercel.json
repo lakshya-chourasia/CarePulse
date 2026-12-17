@@ -13,12 +13,8 @@
   ],
   "rewrites": [
     {
-      "source": "/api/django-check",
-      "destination": "/api/django"
-    },
-    {
       "source": "/api/(.*)",
-      "destination": "/api/handler"
+      "destination": "/api/django"
     },
     {
       "source": "/((?!api/|assets/|.*\\..*).*)",

@@ -17,4 +17,4 @@ def health(request):
     return JsonResponse({'ok': True, 'runtime': 'django', 'database': connection.vendor})
 
 
-urlpatterns += [path('api/health/', health), path('api/django-check', health)]
+urlpatterns += [path('api/health/', health)]

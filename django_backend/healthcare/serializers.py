@@ -103,6 +103,8 @@ class DoctorSerializer(serializers.ModelSerializer):
 
 
 class PatientDoctorMappingSerializer(serializers.ModelSerializer):
+    patient_age = serializers.ReadOnlyField(source='patient.age')
+    patient_gender = serializers.ReadOnlyField(source='patient.gender')
     patient_name = serializers.ReadOnlyField(source='patient.name')
     doctor_name = serializers.ReadOnlyField(source='doctor.name')
     doctor_specialization = serializers.ReadOnlyField(source='doctor.specialization')
@@ -114,7 +116,7 @@ class PatientDoctorMappingSerializer(serializers.ModelSerializer):
             'id',
             'patient',
             'doctor',
-            'patient_name',
+            'patient_name', 'patient_age', 'patient_gender',
             'doctor_name',
             'doctor_specialization',
             'doctor_details',

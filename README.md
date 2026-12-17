@@ -2,7 +2,7 @@
 
 [Open the live demo](https://carepulse-kappa-sandy.vercel.app/) · [API health check](https://carepulse-kappa-sandy.vercel.app/api/health) · [Django backend](django_backend/README.md)
 
-CarePulse lets clinicians manage patient records, maintain a shared doctor directory and assign doctors to patients. The React workspace and Express API run on Vercel. Supabase hosts the PostgreSQL database.
+CarePulse lets clinicians manage patient records, maintain a shared doctor directory and assign doctors to patients. The React workspace and Django REST API run on Vercel. Supabase hosts the PostgreSQL database.
 
 **Use fictional data only.** This is a demonstration project. It has not been reviewed for real clinical use.
 
@@ -71,8 +71,8 @@ Send JSON request bodies. For protected routes, include `Authorization: Bearer <
 
 ## Deployment
 
-Import the repository into Vercel with the Vite preset. Set `DATABASE_URL` and `JWT_SECRET` as production secrets and redeploy. [vercel.json](vercel.json) routes API requests to the generated Node function. Edit [server.ts](server.ts) and [src/db](src/db), then rebuild instead of editing the generated handler directly.
+Import the repository into Vercel with the Vite preset. Set `DATABASE_URL` and `JWT_SECRET` as production secrets and redeploy. [vercel.json](vercel.json) routes API requests to [Django WSGI](api/django.py). Production uses the existing Supabase tables through Django ORM. Do not run standalone migrations against those tables.
 
-**Optional Google sign-in** uses Firebase Authentication. Enable Google as a provider and add the exact production hostname to Firebase Authentication’s authorized domains. Preview hostnames are separate. For a fork, use your own Firebase web app settings from [.env.example](.env.example) and match `FIREBASE_PROJECT_ID` to `VITE_FIREBASE_PROJECT_ID`. Email and password sign-in uses the Express API independently.
+**Optional Google sign-in** uses Firebase Authentication. Enable Google as a provider and add the exact production hostname to Firebase Authentication’s authorized domains. Preview hostnames are separate. For a fork, use your own Firebase web app settings from [.env.example](.env.example) and match `FIREBASE_PROJECT_ID` to `VITE_FIREBASE_PROJECT_ID`. Email and password sign-in uses Django and SimpleJWT.
 
-The [Django REST Framework implementation](django_backend/README.md) is a separate assignment backend with its own configuration and migrations. Use a separate database for it.
+The [Django REST Framework implementation](django_backend/README.md) also runs locally with its own migrations on an empty PostgreSQL database. The Bun development server uses Express for local compatibility.
