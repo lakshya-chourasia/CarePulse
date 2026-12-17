@@ -1,9 +1,14 @@
 {
   "framework": "vite",
   "functions": {
-    "api/index.ts": { "includeFiles": "django_backend/**/*.py" }
+    "api/handler.mjs": {
+      "includeFiles": "django_backend/**/*.py"
+    }
   },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/handler"
+    }
   ]
 }

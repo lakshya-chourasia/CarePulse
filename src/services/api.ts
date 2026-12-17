@@ -32,7 +32,7 @@ async function requestJson<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetch(url.replace(/\/$/, ""), { ...options, headers });
   if (res.status === 204) {
     return undefined as T;
   }
@@ -279,7 +279,7 @@ export async function runRawApiRequest(
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(url, {
+  const res = await fetch(url.replace(/\/$/, ""), {
     method,
     headers,
     body: hasBody ? bodyText : undefined,
