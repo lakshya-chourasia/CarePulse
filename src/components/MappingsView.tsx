@@ -121,8 +121,8 @@ export function MappingsView({
             <h2 className="text-base font-semibold text-slate-900">
               Assign Doctor to Patient
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5 font-mono">
-              POST /api/mappings/
+            <p className="text-xs text-slate-500 mt-0.5">
+              Link a doctor to a patient care team.
             </p>
           </div>
         </div>
@@ -228,10 +228,10 @@ export function MappingsView({
                 ? 'All Patient-Doctor Assignments'
                 : `Assigned Doctors for ${patientLookup?.patient_name ?? 'Selected Patient'}`}
             </h3>
-            <p className="text-xs text-slate-500 font-mono mt-0.5 truncate">
+            <p className="text-xs text-slate-500 mt-0.5 truncate">
               {filterPatientId === 'all'
-                ? 'GET /api/mappings/'
-                : `GET /api/mappings/${filterPatientId}/`}
+                ? 'Active physician-patient care assignments.'
+                : 'Physicians currently assigned to this patient.'}
             </p>
           </div>
 

@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Code2,
   Link2,
   LogOut,
   Menu,
   Plus,
   Stethoscope,
-  Terminal,
   User,
   Users,
   X,
@@ -15,8 +13,6 @@ import { AuthScreen } from './components/AuthScreen.tsx';
 import { PatientsView } from './components/PatientsView.tsx';
 import { DoctorsView } from './components/DoctorsView.tsx';
 import { MappingsView } from './components/MappingsView.tsx';
-import { ApiExplorerView } from './components/ApiExplorerView.tsx';
-import { DjangoSourceView } from './components/DjangoSourceView.tsx';
 import { ProfileView } from './components/ProfileView.tsx';
 import { fetchDoctors, fetchMappings, fetchPatients } from './services/api.ts';
 import { logOutFirebase } from './lib/firebase.ts';
@@ -32,8 +28,6 @@ const NAV_ITEMS: { id: WorkspaceTab; label: string; icon: typeof Users }[] = [
   { id: 'patients', label: 'Patients', icon: Users },
   { id: 'doctors', label: 'Doctors', icon: Stethoscope },
   { id: 'mappings', label: 'Mappings', icon: Link2 },
-  { id: 'api-client', label: 'API Client', icon: Terminal },
-  { id: 'django-source', label: 'Django Source', icon: Code2 },
   { id: 'profile', label: 'Profile', icon: User },
 ];
 
@@ -41,8 +35,8 @@ const TAB_LABELS: Record<WorkspaceTab, string> = {
   patients: 'Patients',
   doctors: 'Doctors',
   mappings: 'Patient-Doctor Mappings',
-  'api-client': 'Live API Client',
-  'django-source': 'Django DRF Project',
+  'api-client': 'Patients',
+  'django-source': 'Patients',
   profile: 'Profile',
 };
 
@@ -76,7 +70,7 @@ export default function App() {
       setMappings(mRows);
     } catch (err) {
       setDataError(
-        err instanceof Error ? err.message : 'Unable to sync records from PostgreSQL.',
+        err instanceof Error ? err.message : 'Unable to load workspace records.',
       );
     } finally {
       setDataLoading(false);
@@ -310,8 +304,8 @@ export default function App() {
                   {patients.length}
                 </div>
               </div>
-              <span className="hidden sm:inline text-xs font-mono text-slate-500">
-                /api/patients/
+              <span className="hidden sm:inline text-xs text-slate-500">
+                Active records
               </span>
             </div>
 
@@ -324,8 +318,8 @@ export default function App() {
                   {doctors.length}
                 </div>
               </div>
-              <span className="hidden sm:inline text-xs font-mono text-slate-500">
-                /api/doctors/
+              <span className="hidden sm:inline text-xs text-slate-500">
+                Directory
               </span>
             </div>
 
@@ -338,8 +332,8 @@ export default function App() {
                   {mappings.length}
                 </div>
               </div>
-              <span className="hidden sm:inline text-xs font-mono text-slate-500">
-                /api/mappings/
+              <span className="hidden sm:inline text-xs text-slate-500">
+                Care assignments
               </span>
             </div>
           </section>
@@ -388,11 +382,6 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'api-client' && (
-            <ApiExplorerView token={accessToken} onDataChanged={refreshAllData} />
-          )}
-
-          {activeTab === 'django-source' && <DjangoSourceView />}
 
           {activeTab === 'profile' && (
             <ProfileView

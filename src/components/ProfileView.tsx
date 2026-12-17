@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, Copy, KeyRound, Mail, ShieldCheck, UserCheck } from 'lucide-react';
+import { Mail, ShieldCheck, UserCheck } from 'lucide-react';
 import { ApiError, fetchCurrentUser, updateCurrentUserProfile } from '../services/api.ts';
 import type { AuthUser } from '../types/healthcare.ts';
 
@@ -44,7 +44,6 @@ export function ProfileView({
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [copiedToken, setCopiedToken] = useState(false);
 
   useEffect(() => {
     setNameInput(user.name);
@@ -74,7 +73,7 @@ export function ProfileView({
     try {
       const res = await updateCurrentUserProfile(token, { name: nameInput });
       onUserUpdated(res.user);
-      setSaveMessage('Profile name updated in PostgreSQL.');
+      setSaveMessage('Profile name updated.');
     } catch (err) {
       setSaveError(
         err instanceof ApiError ? err.message : 'Unable to update profile name.',
@@ -84,14 +83,8 @@ export function ProfileView({
     }
   }
 
-  async function copyToken() {
-    await navigator.clipboard.writeText(token);
-    setCopiedToken(true);
-    setTimeout(() => setCopiedToken(false), 1800);
-  }
-
   const providerLabel =
-    user.authProvider === 'firebase' ? 'Google Sign-In (Firebase Auth)' : 'JWT Email & Password';
+    user.authProvider === 'firebase' ? 'Google Sign-In' : 'Email & Password';
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -140,8 +133,8 @@ export function ProfileView({
               <h3 className="text-base font-semibold text-slate-900">
                 Profile Details
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5 font-mono">
-                GET /api/auth/me/
+              <p className="text-xs text-slate-500 mt-0.5">
+                Clinician account information
               </p>
             </div>
             <UserCheck className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
@@ -159,9 +152,9 @@ export function ProfileView({
               </dd>
             </div>
             <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-              <dt className="text-slate-500 shrink-0">Account Identifier</dt>
-              <dd className="font-mono text-xs text-slate-700 tabular-nums break-all sm:text-right">
-                #{user.id} {user.uid ? `· ${user.uid}` : ''}
+              <dt className="text-slate-500 shrink-0">Account ID</dt>
+              <dd className="font-mono text-xs text-slate-700 tabular-nums sm:text-right">
+                #{user.id}
               </dd>
             </div>
             <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
@@ -187,8 +180,8 @@ export function ProfileView({
         <div className="lg:col-span-5 space-y-4 sm:space-y-6">
           <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
             <h3 className="text-base font-semibold text-slate-900">Edit Profile</h3>
-            <p className="text-xs text-slate-500 mt-0.5 font-mono">
-              PUT /api/auth/me/
+            <p className="text-xs text-slate-500 mt-0.5">
+              Update your clinician display name.
             </p>
 
             {saveError && (
@@ -253,39 +246,6 @@ export function ProfileView({
                 {saving ? 'Saving...' : 'Save Profile Name'}
               </button>
             </form>
-          </section>
-
-          <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-teal-700" aria-hidden="true" />
-                <h3 className="text-sm font-semibold text-slate-900">
-                  Active Bearer Token
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={copyToken}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors whitespace-nowrap"
-              >
-                {copiedToken ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Copy Token</span>
-                  </>
-                )}
-              </button>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Held strictly in application memory and sent via the{' '}
-              <code className="font-mono text-slate-800">Authorization: Bearer</code>{' '}
-              header for all patient, doctor, and mapping requests.
-            </p>
           </section>
         </div>
       </div>

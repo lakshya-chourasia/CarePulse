@@ -225,7 +225,7 @@ export function PatientsView({
             </h3>
             <p className="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">
               {patients.length === 0
-                ? 'Add your first patient record to store demographics and clinical notes in PostgreSQL.'
+                ? 'Add your first patient record to store demographics and clinical notes.'
                 : 'Try adjusting your search query or gender filter.'}
             </p>
             {patients.length === 0 && (
@@ -659,7 +659,7 @@ export function PatientsView({
 
             <div className="mt-5 pt-4 border-t border-slate-200">
               <h3 className="text-sm font-semibold text-slate-900">
-                Assigned Doctors (GET /api/mappings/{inspectedPatient.id}/)
+                Assigned Doctors
               </h3>
               {inspectLoading ? (
                 <p className="mt-2 text-xs text-slate-500">Loading assigned doctors...</p>
@@ -674,7 +674,7 @@ export function PatientsView({
                         </div>
                       </div>
                       <span className="font-mono text-xs text-slate-500">
-                        Mapping #{item.id}
+                        #{item.id}
                       </span>
                     </li>
                   ))}

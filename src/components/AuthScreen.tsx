@@ -91,48 +91,48 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           <div>
             <div className="flex items-center gap-2.5 text-teal-700 font-semibold text-sm">
               <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-              <span>CarePulse Clinical Backend</span>
+              <span>CarePulse Clinical Portal</span>
             </div>
             <h1 className="mt-4 sm:mt-5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
-              PostgreSQL Healthcare API & Operations Console
+              Clinical Records & Care Coordination
             </h1>
             <p className="mt-2.5 sm:mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
-              Manage patient records, physician directories, and clinical care mappings
-              over JWT-authenticated REST endpoints persisted in PostgreSQL.
+              Manage patient records, physician directories, and care team assignments
+              securely in one clinical workspace.
             </p>
 
             <div className="mt-6 sm:mt-8 border-t border-slate-200 pt-5 sm:pt-6 space-y-3.5 sm:space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm">
-                <span className="font-medium text-slate-900">Authentication</span>
-                <span className="font-mono text-xs text-slate-600">
-                  POST /api/auth/register/ · /login/
+                <span className="font-medium text-slate-900">Clinician Access</span>
+                <span className="text-xs text-slate-600">
+                  Secure account sign-in and Google login
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm border-t border-slate-100 pt-3">
                 <span className="font-medium text-slate-900">Patient Records</span>
-                <span className="font-mono text-xs text-slate-600">
-                  GET · POST · PUT · DELETE /api/patients/
+                <span className="text-xs text-slate-600">
+                  Demographics, contact details, and medical history
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm border-t border-slate-100 pt-3">
                 <span className="font-medium text-slate-900">Doctor Directory</span>
-                <span className="font-mono text-xs text-slate-600">
-                  GET · POST · PUT · DELETE /api/doctors/
+                <span className="text-xs text-slate-600">
+                  Specialties, hospital affiliations, and credentials
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm border-t border-slate-100 pt-3">
                 <span className="font-medium text-slate-900">Care Mappings</span>
-                <span className="font-mono text-xs text-slate-600">
-                  GET · POST · DELETE /api/mappings/
+                <span className="text-xs text-slate-600">
+                  Assign physicians to patient care teams
                 </span>
               </div>
             </div>
           </div>
 
           <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-            <span>PostgreSQL Relational Persistence</span>
+            <span>Encrypted Clinical Workspace</span>
             <span className="hidden sm:inline" aria-hidden="true">·</span>
-            <span>Django DRF Assignment Included</span>
+            <span>Private Patient Access</span>
           </div>
         </section>
 
@@ -185,12 +185,12 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           </div>
 
           <h2 className="mt-5 sm:mt-6 text-xl font-semibold text-slate-900">
-            {mode === 'register' ? 'Register Clinician Account' : 'Sign In with JWT'}
+            {mode === 'register' ? 'Register Clinician Account' : 'Sign In to Your Account'}
           </h2>
           <p className="mt-1 text-sm text-slate-600">
             {mode === 'register'
-              ? 'Issues signed access and refresh JWT tokens stored in memory.'
-              : 'Authenticate against PostgreSQL to receive an active Bearer token.'}
+              ? 'Create your clinician account to manage patient and doctor records.'
+              : 'Sign in with your clinic email and password to continue.'}
           </p>
 
           {errorMessage && (
@@ -288,12 +288,12 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               {mode === 'register' ? (
                 <>
                   <UserPlus className="w-4 h-4" aria-hidden="true" />
-                  <span>{loading ? 'Creating Account...' : 'Register & Issue JWT'}</span>
+                  <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
                 </>
               ) : (
                 <>
                   <LogIn className="w-4 h-4" aria-hidden="true" />
-                  <span>{loading ? 'Signing In...' : 'Sign In with JWT'}</span>
+                  <span>{loading ? 'Signing In...' : 'Sign In'}</span>
                 </>
               )}
             </button>
