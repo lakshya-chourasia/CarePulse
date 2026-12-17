@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Lock, Mail, ShieldCheck, UserPlus, LogIn } from 'lucide-react';
 import { ApiError, fetchCurrentUser, loginUser, registerUser } from '../services/api.ts';
-import { signInWithGoogle } from '../lib/firebase.ts';
+import { activeFirebaseProjectId, signInWithGoogle } from '../lib/firebase.ts';
 import type { AuthUser } from '../types/healthcare.ts';
 
 interface AuthScreenProps {
@@ -54,11 +54,21 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       const me = await fetchCurrentUser(idToken);
       onAuthenticated(me.user, idToken, null);
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Google sign-in was cancelled or could not be verified.',
-      );
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code ?? '')
+          : '';
+      if (code === 'auth/unauthorized-domain') {
+        setErrorMessage(
+          `Domain "${window.location.hostname}" is not authorized for Firebase project "${activeFirebaseProjectId}".`,
+        );
+      } else {
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : 'Google sign-in was cancelled or could not be verified.',
+        );
+      }
     } finally {
       setGoogleLoading(false);
     }

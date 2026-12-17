@@ -47,6 +47,31 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env['PORT'] ?? 3000);
 
+const configuredOrigins = (process.env['CORS_ALLOWED_ORIGINS'] ?? '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (configuredOrigins.length > 0) {
+    if (origin && configuredOrigins.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+    }
+  } else if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+  next();
+});
+
 app.use(express.json({ limit: '1mb' }));
 
 function sendServerError(res: Response, fallbackMessage: string, error: unknown) {
@@ -512,21 +537,51 @@ app.get('/api/django-files/', (_req: Request, res: Response) => {
   }
 });
 
+app.get('/api/health/', (_req: Request, res: Response) => {
+  res.status(200).json({
+    ok: true,
+    runtime: process.env['VERCEL'] ? 'vercel' : 'node',
+    hasDatabaseUrl: Boolean(process.env['DATABASE_URL']),
+    hasSqlHost: Boolean(process.env['SQL_HOST']),
+  });
+});
+
 // Unknown /api/* routes return JSON 404 instead of SPA HTML
 app.use('/api', (_req: Request, res: Response) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
+app.use(
+  (
+    err: unknown,
+    _req: Request,
+    res: Response,
+    _next: express.NextFunction,
+  ) => {
+    console.error('Express middleware error:', err);
+    if (res.headersSent) return;
+    if (err instanceof SyntaxError && 'body' in err) {
+      res.status(400).json({ error: 'Invalid JSON request body.' });
+      return;
+    }
+    res.status(500).json({ error: 'Internal server error.' });
+  },
+);
+
 async function startServer() {
   if (process.env['NODE_ENV'] !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
+    const vitePkg = 'vite';
+    const { createServer: createViteServer } = (await import(
+      /* @vite-ignore */ vitePkg
+    )) as typeof import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distFolder = 'dist';
+    const distDir = path.resolve(__dirname, distFolder);
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
@@ -538,6 +593,15 @@ async function startServer() {
   });
 }
 
-export default app;
+export default function handler(req: Request, res: Response) {
+  try {
+    return app(req, res);
+  } catch (err) {
+    console.error('Unhandled serverless invocation error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Serverless function execution failed.' });
+    }
+  }
+}
 
 if (!process.env.VERCEL) void startServer();
