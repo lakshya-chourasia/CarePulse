@@ -54,8 +54,7 @@ function sendServerError(res: Response, fallbackMessage: string, error: unknown)
     res.status(409).json({ error: error.message });
     return;
   }
-  const message = error instanceof Error ? error.message : fallbackMessage;
-  res.status(500).json({ error: message });
+  res.status(500).json({ error: fallbackMessage });
 }
 
 // ---------------------------------------------------------------------------
@@ -339,6 +338,10 @@ app.put('/api/doctors/:id/', requireAuth, async (req: AuthRequest, res: Response
       res.status(404).json({ error: 'Doctor not found.' });
       return;
     }
+    if (existing.createdById !== req.authUser!.id) {
+      res.status(403).json({ error: 'Only the creator can modify this doctor.' });
+      return;
+    }
     const updated = await updateDoctor(doctorId, parsed.data);
     res.status(200).json(updated);
   } catch (error) {
@@ -357,6 +360,10 @@ app.delete('/api/doctors/:id/', requireAuth, async (req: AuthRequest, res: Respo
     const existing = await getDoctorById(doctorId);
     if (!existing) {
       res.status(404).json({ error: 'Doctor not found.' });
+      return;
+    }
+    if (existing.createdById !== req.authUser!.id) {
+      res.status(403).json({ error: 'Only the creator can modify this doctor.' });
       return;
     }
     await deleteDoctor(doctorId);
@@ -471,7 +478,7 @@ app.delete('/api/mappings/:id/', requireAuth, async (req: AuthRequest, res: Resp
 // 5. Read-only Django Assignment Source Viewer Endpoint
 // ---------------------------------------------------------------------------
 
-const DJANGO_DIR = path.resolve(__dirname, 'django_backend');
+const DJANGO_DIR = path.resolve(process.env.VERCEL ? process.cwd() : __dirname, 'django_backend');
 
 function collectDjangoFiles(dir: string, acc: { path: string; content: string }[]) {
   if (!fs.existsSync(dir)) return;
@@ -529,4 +536,6 @@ async function startServer() {
   });
 }
 
-startServer();
+export default app;
+
+if (!process.env.VERCEL) void startServer();

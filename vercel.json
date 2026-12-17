@@ -1,0 +1,9 @@
+{
+  "framework": "vite",
+  "functions": {
+    "api/index.ts": { "includeFiles": "django_backend/**/*.py" }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" }
+  ]
+}

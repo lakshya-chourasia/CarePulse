@@ -61,7 +61,7 @@ export async function createJwtUser(input: {
     if (getPgCode(error) === '23505') {
       throw new ConflictError('A user with this email already exists.');
     }
-    console.error('Database createJwtUser failed:', error);
+    console.error('Database createJwtUser failed:');
     throw new Error('Failed to register user account.', { cause: error });
   }
 }
@@ -75,7 +75,7 @@ export async function findJwtUserByEmail(email: string) {
       .limit(1);
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database findJwtUserByEmail failed:', error);
+    console.error('Database findJwtUserByEmail failed:');
     throw new Error('Authentication lookup failed.', { cause: error });
   }
 }
@@ -96,7 +96,7 @@ export async function findUserById(id: number) {
       .limit(1);
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database findUserById failed:', error);
+    console.error('Database findUserById failed:');
     throw new Error('Failed to verify user record.', { cause: error });
   }
 }
@@ -117,7 +117,7 @@ export async function updateUserName(id: number, name: string) {
       });
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database updateUserName failed:', error);
+    console.error('Database updateUserName failed:');
     throw new Error('Failed to update profile.', { cause: error });
   }
 }
@@ -153,7 +153,7 @@ export async function getOrCreateFirebaseUser(
       });
     return result[0];
   } catch (error) {
-    console.error('Database user upsert failed:', error);
+    console.error('Database user upsert failed:');
     throw new Error('Database query failed. Please try again later.', {
       cause: error,
     });
@@ -178,7 +178,7 @@ export async function createPatient(createdById: number, data: PatientInput) {
       .returning();
     return rows[0];
   } catch (error) {
-    console.error('Database createPatient failed:', error);
+    console.error('Database createPatient failed:');
     throw new Error('Failed to create patient record.', { cause: error });
   }
 }
@@ -191,7 +191,7 @@ export async function getPatientsByUser(userId: number) {
       .where(eq(patients.createdById, userId))
       .orderBy(desc(patients.createdAt));
   } catch (error) {
-    console.error('Database getPatientsByUser failed:', error);
+    console.error('Database getPatientsByUser failed:');
     throw new Error('Failed to retrieve patient records.', { cause: error });
   }
 }
@@ -205,7 +205,7 @@ export async function getPatientById(id: number) {
       .limit(1);
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database getPatientById failed:', error);
+    console.error('Database getPatientById failed:');
     throw new Error('Failed to retrieve patient record.', { cause: error });
   }
 }
@@ -229,7 +229,7 @@ export async function updatePatient(id: number, data: PatientInput) {
       .returning();
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database updatePatient failed:', error);
+    console.error('Database updatePatient failed:');
     throw new Error('Failed to update patient record.', { cause: error });
   }
 }
@@ -242,7 +242,7 @@ export async function deletePatient(id: number) {
       .returning({ id: patients.id });
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database deletePatient failed:', error);
+    console.error('Database deletePatient failed:');
     throw new Error('Failed to delete patient record.', { cause: error });
   }
 }
@@ -269,7 +269,7 @@ export async function createDoctor(createdById: number, data: DoctorInput) {
         'A doctor with this email or medical license number already exists.',
       );
     }
-    console.error('Database createDoctor failed:', error);
+    console.error('Database createDoctor failed:');
     throw new Error('Failed to create doctor record.', { cause: error });
   }
 }
@@ -278,7 +278,7 @@ export async function getAllDoctors() {
   try {
     return await db.select().from(doctors).orderBy(doctors.name);
   } catch (error) {
-    console.error('Database getAllDoctors failed:', error);
+    console.error('Database getAllDoctors failed:');
     throw new Error('Failed to retrieve doctors.', { cause: error });
   }
 }
@@ -292,7 +292,7 @@ export async function getDoctorById(id: number) {
       .limit(1);
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database getDoctorById failed:', error);
+    console.error('Database getDoctorById failed:');
     throw new Error('Failed to retrieve doctor record.', { cause: error });
   }
 }
@@ -320,7 +320,7 @@ export async function updateDoctor(id: number, data: DoctorInput) {
         'Another doctor already uses this email or medical license number.',
       );
     }
-    console.error('Database updateDoctor failed:', error);
+    console.error('Database updateDoctor failed:');
     throw new Error('Failed to update doctor record.', { cause: error });
   }
 }
@@ -333,7 +333,7 @@ export async function deleteDoctor(id: number) {
       .returning({ id: doctors.id });
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database deleteDoctor failed:', error);
+    console.error('Database deleteDoctor failed:');
     throw new Error('Failed to delete doctor record.', { cause: error });
   }
 }
@@ -361,7 +361,7 @@ export async function createMapping(input: {
         'This doctor is already assigned to the selected patient.',
       );
     }
-    console.error('Database createMapping failed:', error);
+    console.error('Database createMapping failed:');
     throw new Error('Failed to assign doctor to patient.', { cause: error });
   }
 }
@@ -389,7 +389,7 @@ export async function getAllMappingsForUser(userId: number) {
       .where(eq(patients.createdById, userId))
       .orderBy(desc(patientDoctorMappings.assignedAt));
   } catch (error) {
-    console.error('Database getAllMappingsForUser failed:', error);
+    console.error('Database getAllMappingsForUser failed:');
     throw new Error('Failed to retrieve patient-doctor mappings.', {
       cause: error,
     });
@@ -418,7 +418,7 @@ export async function getMappingsByPatientId(patientId: number) {
       .where(eq(patientDoctorMappings.patientId, patientId))
       .orderBy(desc(patientDoctorMappings.assignedAt));
   } catch (error) {
-    console.error('Database getMappingsByPatientId failed:', error);
+    console.error('Database getMappingsByPatientId failed:');
     throw new Error('Failed to retrieve assigned doctors for patient.', {
       cause: error,
     });
@@ -440,7 +440,7 @@ export async function getMappingByIdWithOwner(mappingId: number) {
       .limit(1);
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database getMappingByIdWithOwner failed:', error);
+    console.error('Database getMappingByIdWithOwner failed:');
     throw new Error('Failed to look up mapping record.', { cause: error });
   }
 }
@@ -453,7 +453,7 @@ export async function deleteMapping(mappingId: number) {
       .returning({ id: patientDoctorMappings.id });
     return rows[0] ?? null;
   } catch (error) {
-    console.error('Database deleteMapping failed:', error);
+    console.error('Database deleteMapping failed:');
     throw new Error('Failed to remove doctor assignment.', { cause: error });
   }
 }

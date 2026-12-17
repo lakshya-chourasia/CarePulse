@@ -13,7 +13,9 @@ export const createPool = () => {
       user: process.env['SQL_USER'],
       password: process.env['SQL_PASSWORD'],
       database: process.env['SQL_DB_NAME'],
-      max: 10,
+      connectionString: process.env.DATABASE_URL,
+      max: process.env.VERCEL ? 2 : 10,
+      idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 15000,
     });
 
