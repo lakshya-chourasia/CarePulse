@@ -94,46 +94,48 @@ export function ProfileView({
     user.authProvider === 'firebase' ? 'Google Sign-In (Firebase Auth)' : 'JWT Email & Password';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header Summary Card */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
+      <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
+        <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
           <div
             aria-hidden="true"
-            className="w-14 h-14 rounded-xl bg-teal-700 text-white font-bold text-lg flex items-center justify-center shrink-0"
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-teal-700 text-white font-bold text-base sm:text-lg flex items-center justify-center shrink-0"
           >
             {getInitials(user.name)}
           </div>
-          <div className="min-w-0">
-            <h2 className="text-xl font-semibold text-slate-900 truncate">{user.name}</h2>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-              <span className="inline-flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                <span>{user.email}</span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg sm:text-xl font-semibold text-slate-900 truncate">
+              {user.name}
+            </h2>
+            <div className="mt-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-2 text-xs sm:text-sm text-slate-600">
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                <span className="break-all">{user.email}</span>
               </span>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="hidden sm:inline text-slate-300" aria-hidden="true">
                 ·
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-teal-700" aria-hidden="true" />
+                <ShieldCheck className="w-3.5 h-3.5 text-teal-700 shrink-0" aria-hidden="true" />
                 <span>{providerLabel}</span>
               </span>
             </div>
           </div>
         </div>
 
-        <div className="text-left sm:text-right shrink-0">
+        <div className="text-left sm:text-right shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 flex sm:block items-baseline justify-between">
           <div className="text-xs font-medium text-slate-500">Account ID</div>
-          <div className="mt-0.5 text-lg font-mono font-semibold text-slate-900 tabular-nums">
+          <div className="sm:mt-0.5 text-base sm:text-lg font-mono font-semibold text-slate-900 tabular-nums">
             #{user.id}
           </div>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         {/* Structured Profile Details */}
         <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
             <div>
               <h3 className="text-base font-semibold text-slate-900">
                 Profile Details
@@ -142,35 +144,39 @@ export function ProfileView({
                 GET /api/auth/me/
               </p>
             </div>
-            <UserCheck className="w-4 h-4 text-teal-700" aria-hidden="true" />
+            <UserCheck className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
           </div>
 
           <dl className="divide-y divide-slate-200 text-sm">
-            <div className="px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-              <dt className="text-slate-500">Full Name</dt>
-              <dd className="font-medium text-slate-900">{user.name}</dd>
+            <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt className="text-slate-500 shrink-0">Full Name</dt>
+              <dd className="font-medium text-slate-900 sm:text-right">{user.name}</dd>
             </div>
-            <div className="px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-              <dt className="text-slate-500">Email Address</dt>
-              <dd className="font-mono text-xs sm:text-sm text-slate-900">{user.email}</dd>
+            <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt className="text-slate-500 shrink-0">Email Address</dt>
+              <dd className="font-mono text-xs sm:text-sm text-slate-900 break-all sm:text-right">
+                {user.email}
+              </dd>
             </div>
-            <div className="px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-              <dt className="text-slate-500">Account Identifier</dt>
-              <dd className="font-mono text-xs text-slate-700 tabular-nums">
+            <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt className="text-slate-500 shrink-0">Account Identifier</dt>
+              <dd className="font-mono text-xs text-slate-700 tabular-nums break-all sm:text-right">
                 #{user.id} {user.uid ? `· ${user.uid}` : ''}
               </dd>
             </div>
-            <div className="px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-              <dt className="text-slate-500">Authentication Method</dt>
-              <dd className="text-slate-900">{providerLabel}</dd>
+            <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt className="text-slate-500 shrink-0">Authentication Method</dt>
+              <dd className="text-slate-900 sm:text-right">{providerLabel}</dd>
             </div>
-            <div className="px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-              <dt className="text-slate-500">Member Since</dt>
-              <dd className="text-slate-900 tabular-nums">{formatDate(user.created_at)}</dd>
+            <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt className="text-slate-500 shrink-0">Member Since</dt>
+              <dd className="text-slate-900 tabular-nums sm:text-right">
+                {formatDate(user.created_at)}
+              </dd>
             </div>
-            <div className="px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-              <dt className="text-slate-500">Workspace Records Owned</dt>
-              <dd className="text-slate-900 tabular-nums">
+            <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <dt className="text-slate-500 shrink-0">Workspace Records Owned</dt>
+              <dd className="text-slate-900 tabular-nums sm:text-right">
                 {patientCount} patients · {doctorCount} doctors · {mappingCount} mappings
               </dd>
             </div>
@@ -178,8 +184,8 @@ export function ProfileView({
         </section>
 
         {/* Edit Profile & Active Session Token */}
-        <div className="lg:col-span-5 space-y-6">
-          <section className="bg-white border border-slate-200 rounded-xl p-6">
+        <div className="lg:col-span-5 space-y-4 sm:space-y-6">
+          <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
             <h3 className="text-base font-semibold text-slate-900">Edit Profile</h3>
             <p className="text-xs text-slate-500 mt-0.5 font-mono">
               PUT /api/auth/me/
@@ -219,7 +225,7 @@ export function ProfileView({
                   maxLength={150}
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  className="mt-1.5 w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
+                  className="mt-1.5 w-full px-3.5 py-2.5 sm:py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
                 />
               </div>
 
@@ -235,21 +241,21 @@ export function ProfileView({
                   type="email"
                   value={user.email}
                   disabled
-                  className="mt-1.5 w-full px-3.5 py-2 text-sm bg-slate-50 text-slate-500 border border-slate-200 rounded-lg cursor-not-allowed"
+                  className="mt-1.5 w-full px-3.5 py-2.5 sm:py-2 text-base sm:text-sm bg-slate-50 text-slate-500 border border-slate-200 rounded-lg cursor-not-allowed"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={saving || nameInput.trim() === user.name}
-                className="w-full px-4 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap"
+                className="w-full px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap"
               >
                 {saving ? 'Saving...' : 'Save Profile Name'}
               </button>
             </form>
           </section>
 
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+          <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-teal-700" aria-hidden="true" />

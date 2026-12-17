@@ -85,42 +85,42 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-10 px-4 sm:px-8">
-      <div className="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-8 flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-6 sm:py-10 px-3.5 sm:px-8">
+      <div className="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-stretch">
+        <section className="order-2 lg:order-1 lg:col-span-6 bg-white border border-slate-200 rounded-xl p-5 sm:p-8 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 text-teal-700 font-semibold text-sm">
               <ShieldCheck className="w-5 h-5" aria-hidden="true" />
               <span>CarePulse Clinical Backend</span>
             </div>
-            <h1 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 text-balance">
+            <h1 className="mt-4 sm:mt-5 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
               PostgreSQL Healthcare API & Operations Console
             </h1>
-            <p className="mt-3 text-slate-600 text-base leading-relaxed">
+            <p className="mt-2.5 sm:mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
               Manage patient records, physician directories, and clinical care mappings
               over JWT-authenticated REST endpoints persisted in PostgreSQL.
             </p>
 
-            <div className="mt-8 border-t border-slate-200 pt-6 space-y-4">
-              <div className="flex items-baseline justify-between gap-4 text-sm">
+            <div className="mt-6 sm:mt-8 border-t border-slate-200 pt-5 sm:pt-6 space-y-3.5 sm:space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm">
                 <span className="font-medium text-slate-900">Authentication</span>
                 <span className="font-mono text-xs text-slate-600">
                   POST /api/auth/register/ · /login/
                 </span>
               </div>
-              <div className="flex items-baseline justify-between gap-4 text-sm border-t border-slate-100 pt-3">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm border-t border-slate-100 pt-3">
                 <span className="font-medium text-slate-900">Patient Records</span>
                 <span className="font-mono text-xs text-slate-600">
                   GET · POST · PUT · DELETE /api/patients/
                 </span>
               </div>
-              <div className="flex items-baseline justify-between gap-4 text-sm border-t border-slate-100 pt-3">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm border-t border-slate-100 pt-3">
                 <span className="font-medium text-slate-900">Doctor Directory</span>
                 <span className="font-mono text-xs text-slate-600">
                   GET · POST · PUT · DELETE /api/doctors/
                 </span>
               </div>
-              <div className="flex items-baseline justify-between gap-4 text-sm border-t border-slate-100 pt-3">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm border-t border-slate-100 pt-3">
                 <span className="font-medium text-slate-900">Care Mappings</span>
                 <span className="font-mono text-xs text-slate-600">
                   GET · POST · DELETE /api/mappings/
@@ -129,15 +129,15 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             </div>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-slate-200 flex items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span>PostgreSQL Relational Persistence</span>
-            <span aria-hidden="true">·</span>
+            <span className="hidden sm:inline" aria-hidden="true">·</span>
             <span>Django DRF Assignment Included</span>
           </div>
         </section>
 
-        <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-8">
-          <div className="flex items-center justify-between gap-4">
+        <section className="order-1 lg:order-2 lg:col-span-6 bg-white border border-slate-200 rounded-xl p-5 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex p-1 bg-slate-100 rounded-lg" role="tablist">
               <button
                 type="button"
@@ -148,7 +148,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   setErrorMessage(null);
                   setFieldErrors({});
                 }}
-                className={`px-3.5 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-2 sm:py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   mode === 'register'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -165,7 +165,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   setErrorMessage(null);
                   setFieldErrors({});
                 }}
-                className={`px-3.5 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-2 sm:py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   mode === 'login'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -178,13 +178,13 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <button
               type="button"
               onClick={fillSampleClinician}
-              className="text-xs font-medium text-teal-700 hover:text-teal-800 underline underline-offset-2 whitespace-nowrap shrink-0"
+              className="text-xs font-medium text-teal-700 hover:text-teal-800 underline underline-offset-2 whitespace-nowrap shrink-0 py-1"
             >
               Fill Sample Details
             </button>
           </div>
 
-          <h2 className="mt-6 text-xl font-semibold text-slate-900">
+          <h2 className="mt-5 sm:mt-6 text-xl font-semibold text-slate-900">
             {mode === 'register' ? 'Register Clinician Account' : 'Sign In with JWT'}
           </h2>
           <p className="mt-1 text-sm text-slate-600">
@@ -202,7 +202,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-5 sm:mt-6 space-y-4">
             {mode === 'register' && (
               <div>
                 <label
@@ -218,7 +218,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Dr. Priya Nair"
                   required
-                  className="mt-1.5 w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
+                  className="mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
                 />
                 {fieldErrors.name && (
                   <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>
@@ -245,7 +245,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="clinician@hospital.org"
                   required
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
                 />
               </div>
               {fieldErrors.email && (
@@ -272,7 +272,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
                   required
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
+                  className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
                 />
               </div>
               {fieldErrors.password && (

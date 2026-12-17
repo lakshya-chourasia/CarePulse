@@ -165,9 +165,9 @@ export function PatientsView({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="relative flex-1 max-w-md">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="relative flex-1 sm:max-w-md">
           <Search
             className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
@@ -178,17 +178,17 @@ export function PatientsView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by patient name, phone, or blood group..."
-            className="w-full pl-10 pr-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
+            className="w-full pl-10 pr-3.5 py-2.5 sm:py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus:border-teal-600"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start sm:self-auto">
+        <div className="w-full sm:w-auto grid grid-cols-4 sm:flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
           {(['All', 'Male', 'Female', 'Other'] as const).map((g) => (
             <button
               key={g}
               type="button"
               onClick={() => setGenderFilter(g)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 text-center ${
                 genderFilter === g
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -244,102 +244,164 @@ export function PatientsView({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4">ID</th>
-                  <th className="py-3 px-4">Patient</th>
-                  <th className="py-3 px-4">Demographics</th>
-                  <th className="py-3 px-4">Contact</th>
-                  <th className="py-3 px-4">Address</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
-                {filtered.map((patient) => (
-                  <tr key={patient.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3 px-4 font-mono text-xs text-slate-500 tabular-nums">
-                      #{patient.id}
-                    </td>
-                    <td className="py-3 px-4 font-medium text-slate-900">
-                      <div>{patient.name}</div>
-                      {patient.medicalHistory && (
-                        <div className="text-xs font-normal text-slate-500 truncate max-w-xs">
-                          {patient.medicalHistory}
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-slate-700 tabular-nums whitespace-nowrap">
-                      <span>{patient.age} yrs</span>
-                      <span className="mx-1.5 text-slate-300" aria-hidden="true">
-                        ·
-                      </span>
-                      <span>{patient.gender}</span>
-                      {patient.bloodGroup && (
-                        <>
-                          <span className="mx-1.5 text-slate-300" aria-hidden="true">
-                            ·
-                          </span>
-                          <span className="font-mono text-xs text-slate-700">
-                            {patient.bloodGroup}
-                          </span>
-                        </>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-slate-700">
-                      <div className="font-mono text-xs tabular-nums">{patient.phone}</div>
-                      {patient.email && (
-                        <div className="text-xs text-slate-500">{patient.email}</div>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-slate-600 max-w-xs truncate">
-                      {patient.address}
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <div className="inline-flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleInspect(patient)}
-                          aria-label={`Inspect ${patient.name}`}
-                          className="p-2 text-slate-600 hover:text-teal-700 hover:bg-slate-100 rounded-md transition-colors"
-                        >
-                          <Eye className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(patient)}
-                          aria-label={`Edit ${patient.name}`}
-                          className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors"
-                        >
-                          <Pencil className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(patient)}
-                          aria-label={`Delete ${patient.name}`}
-                          className="p-2 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
+          <>
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {filtered.map((patient) => (
+                <article key={patient.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-slate-900 text-base truncate">
+                        {patient.name}
+                      </h3>
+                      <div className="mt-0.5 text-xs text-slate-600 tabular-nums">
+                        #{patient.id} · {patient.age} yrs · {patient.gender}
+                        {patient.bloodGroup ? ` · ${patient.bloodGroup}` : ''}
                       </div>
-                    </td>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 text-xs text-slate-600">
+                    <div className="font-mono text-slate-800 tabular-nums">
+                      {patient.phone}
+                      {patient.email ? ` · ${patient.email}` : ''}
+                    </div>
+                    <div className="text-slate-500">{patient.address}</div>
+                    {patient.medicalHistory && (
+                      <div className="text-slate-600 pt-1 border-t border-slate-100">
+                        {patient.medicalHistory}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-1 grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleInspect(patient)}
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 text-xs font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors"
+                    >
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Inspect</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(patient)}
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                    >
+                      <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(patient)}
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+                    <th className="py-3 px-4">ID</th>
+                    <th className="py-3 px-4">Patient</th>
+                    <th className="py-3 px-4">Demographics</th>
+                    <th className="py-3 px-4">Contact</th>
+                    <th className="py-3 px-4">Address</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200 text-sm">
+                  {filtered.map((patient) => (
+                    <tr key={patient.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="py-3 px-4 font-mono text-xs text-slate-500 tabular-nums">
+                        #{patient.id}
+                      </td>
+                      <td className="py-3 px-4 font-medium text-slate-900">
+                        <div>{patient.name}</div>
+                        {patient.medicalHistory && (
+                          <div className="text-xs font-normal text-slate-500 truncate max-w-xs">
+                            {patient.medicalHistory}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-slate-700 tabular-nums whitespace-nowrap">
+                        <span>{patient.age} yrs</span>
+                        <span className="mx-1.5 text-slate-300" aria-hidden="true">
+                          ·
+                        </span>
+                        <span>{patient.gender}</span>
+                        {patient.bloodGroup && (
+                          <>
+                            <span className="mx-1.5 text-slate-300" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="font-mono text-xs text-slate-700">
+                              {patient.bloodGroup}
+                            </span>
+                          </>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-slate-700">
+                        <div className="font-mono text-xs tabular-nums">{patient.phone}</div>
+                        {patient.email && (
+                          <div className="text-xs text-slate-500">{patient.email}</div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-slate-600 max-w-xs truncate">
+                        {patient.address}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleInspect(patient)}
+                            aria-label={`Inspect ${patient.name}`}
+                            className="p-2 text-slate-600 hover:text-teal-700 hover:bg-slate-100 rounded-md transition-colors"
+                          >
+                            <Eye className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(patient)}
+                            aria-label={`Edit ${patient.name}`}
+                            className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors"
+                          >
+                            <Pencil className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(patient)}
+                            aria-label={`Delete ${patient.name}`}
+                            className="p-2 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
       {modalVisible && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="patient-modal-title"
         >
-          <div className="bg-white border border-slate-200 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+          <div className="bg-white border border-slate-200 rounded-t-2xl sm:rounded-xl w-full max-w-lg max-h-[92dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
               <h2 id="patient-modal-title" className="text-lg font-semibold text-slate-900">
                 {editingPatient ? 'Update Patient Record' : 'Add New Patient'}
@@ -379,7 +441,7 @@ export function PatientsView({
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Aarav Mehta"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                    className="mt-1 w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                 </div>
 
@@ -399,7 +461,7 @@ export function PatientsView({
                     value={form.age}
                     onChange={(e) => setForm({ ...form, age: e.target.value })}
                     placeholder="34"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                    className="mt-1 w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-slate-300 rounded-lg tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                 </div>
 
@@ -419,7 +481,7 @@ export function PatientsView({
                         gender: e.target.value as 'Male' | 'Female' | 'Other',
                       })
                     }
-                    className="mt-1 w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                    className="mt-1 w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   >
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -441,7 +503,7 @@ export function PatientsView({
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="+1-555-0142"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                    className="mt-1 w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                 </div>
 
@@ -458,7 +520,7 @@ export function PatientsView({
                     value={form.bloodGroup}
                     onChange={(e) => setForm({ ...form, bloodGroup: e.target.value })}
                     placeholder="O+"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                    className="mt-1 w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                 </div>
 
@@ -475,7 +537,7 @@ export function PatientsView({
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     placeholder="aarav.mehta@example.com"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                    className="mt-1 w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                 </div>
 
@@ -493,7 +555,7 @@ export function PatientsView({
                     value={form.address}
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
                     placeholder="42 Cedar Avenue, Suite 4B"
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                    className="mt-1 w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                 </div>
 
@@ -510,7 +572,7 @@ export function PatientsView({
                     value={form.medicalHistory}
                     onChange={(e) => setForm({ ...form, medicalHistory: e.target.value })}
                     placeholder="Allergies, chronic conditions, or recent notes..."
-                    className="mt-1 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                    className="mt-1 w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                   />
                 </div>
               </div>
@@ -519,14 +581,14 @@ export function PatientsView({
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                  className="flex-1 sm:flex-none min-h-[44px] sm:min-h-0 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-60 rounded-lg whitespace-nowrap"
+                  className="flex-1 sm:flex-none min-h-[44px] sm:min-h-0 px-4 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-60 rounded-lg whitespace-nowrap"
                 >
                   {submitting
                     ? 'Saving...'
@@ -542,12 +604,12 @@ export function PatientsView({
 
       {inspectedPatient && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="inspect-patient-title"
         >
-          <div className="bg-white border border-slate-200 rounded-xl w-full max-w-lg p-6">
+          <div className="bg-white border border-slate-200 rounded-t-2xl sm:rounded-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
               <div>
                 <h2 id="inspect-patient-title" className="text-lg font-semibold text-slate-900">

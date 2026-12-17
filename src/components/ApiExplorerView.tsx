@@ -285,14 +285,14 @@ export function ApiExplorerView({ token, onDataChanged }: ApiExplorerViewProps) 
   const groups = ['Authentication', 'Patients', 'Doctors', 'Mappings'] as const;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 space-y-5">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 space-y-4 sm:space-y-5">
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
           <h2 className="text-sm font-semibold text-slate-900">REST Endpoints (16)</h2>
           <button
             type="button"
             onClick={copyBearerToken}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:text-teal-800 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:text-teal-800 whitespace-nowrap py-1"
           >
             {copiedToken ? (
               <>
@@ -308,7 +308,37 @@ export function ApiExplorerView({ token, onDataChanged }: ApiExplorerViewProps) 
           </button>
         </div>
 
-        <div className="space-y-4">
+        {/* Mobile Preset Picker */}
+        <div className="lg:hidden">
+          <label
+            htmlFor="mobile-endpoint-preset"
+            className="block text-xs font-medium text-slate-600 mb-1.5"
+          >
+            Endpoint Preset
+          </label>
+          <select
+            id="mobile-endpoint-preset"
+            value={selectedId}
+            onChange={(e) => {
+              const found = ENDPOINT_PRESETS.find((p) => p.id === e.target.value);
+              if (found) selectPreset(found);
+            }}
+            className="w-full px-3 py-2.5 text-base bg-white border border-slate-300 rounded-lg font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+          >
+            {groups.map((group) => (
+              <optgroup key={group} label={group}>
+                {ENDPOINT_PRESETS.filter((p) => p.group === group).map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.method} {preset.path} — {preset.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+
+        {/* Desktop Endpoint Tree */}
+        <div className="hidden lg:block space-y-4">
           {groups.map((group) => (
             <div key={group}>
               <h3 className="text-xs font-semibold text-slate-500 mb-2">{group}</h3>
@@ -336,40 +366,42 @@ export function ApiExplorerView({ token, onDataChanged }: ApiExplorerViewProps) 
         </div>
       </aside>
 
-      <section className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <select
-            aria-label="HTTP method"
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            className="px-3 py-2 text-sm font-mono font-semibold bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
-          >
-            <option value="GET">GET</option>
-            <option value="POST">POST</option>
-            <option value="PUT">PUT</option>
-            <option value="DELETE">DELETE</option>
-          </select>
+      <section className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
+        <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+          <div className="flex gap-2.5 sm:contents">
+            <select
+              aria-label="HTTP method"
+              value={method}
+              onChange={(e) => setMethod(e.target.value)}
+              className="px-3 py-2.5 sm:py-2 text-base sm:text-sm font-mono font-semibold bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 shrink-0"
+            >
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
 
-          <input
-            type="text"
-            aria-label="Request endpoint path"
-            value={path}
-            onChange={(e) => setPath(e.target.value)}
-            className="flex-1 px-3.5 py-2 text-sm font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
-          />
+            <input
+              type="text"
+              aria-label="Request endpoint path"
+              value={path}
+              onChange={(e) => setPath(e.target.value)}
+              className="flex-1 min-w-0 px-3.5 py-2.5 sm:py-2 text-base sm:text-sm font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            />
+          </div>
 
           <button
             type="button"
             onClick={handleExecute}
             disabled={running}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <Play className="w-4 h-4" aria-hidden="true" />
             <span>{running ? 'Sending...' : 'Send Request'}</span>
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-4 text-xs text-slate-600">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
           <label className="inline-flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -395,13 +427,13 @@ export function ApiExplorerView({ token, onDataChanged }: ApiExplorerViewProps) 
               rows={8}
               value={bodyText}
               onChange={(e) => setBodyText(e.target.value)}
-              className="w-full p-3.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+              className="w-full p-3.5 text-base sm:text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
             />
           </div>
         )}
 
-        <div className="border-t border-slate-200 pt-5">
-          <div className="flex items-center justify-between gap-4 mb-2.5">
+        <div className="border-t border-slate-200 pt-4 sm:pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <h3 className="text-sm font-semibold text-slate-900">Response</h3>
             {result && (
               <div className="flex items-center gap-3 text-xs font-mono tabular-nums">
@@ -424,10 +456,10 @@ export function ApiExplorerView({ token, onDataChanged }: ApiExplorerViewProps) 
             )}
           </div>
 
-          <pre className="p-4 bg-slate-950 text-slate-100 rounded-lg text-xs font-mono overflow-x-auto max-h-96">
+          <pre className="p-3.5 sm:p-4 bg-slate-950 text-slate-100 rounded-lg text-xs font-mono overflow-x-auto max-h-96">
             {result
               ? result.body
-              : 'Select an endpoint on the left and click Send Request to inspect the live PostgreSQL response.'}
+              : 'Select an endpoint and tap Send Request to inspect the live PostgreSQL response.'}
           </pre>
         </div>
       </section>

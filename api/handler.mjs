@@ -144,17 +144,32 @@ var patientDoctorMappingsRelations = relations(
 // src/db/index.ts
 var createPool = () => {
   if (!global._postgresPool) {
-    const url = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL) : void 0;
-    const pooled = url?.hostname.endsWith(".pooler.supabase.com");
-    if (pooled) url?.searchParams.delete("sslmode");
-    global._postgresPool = new Pool({
+    const rawDbUrl = process.env["DATABASE_URL"]?.trim().replace(/^(['"])(.*)\1$/, "$2");
+    let parsedUrl;
+    if (rawDbUrl) {
+      try {
+        parsedUrl = new URL(rawDbUrl);
+      } catch {
+        parsedUrl = void 0;
+      }
+    }
+    const pooled = parsedUrl?.hostname.endsWith(".pooler.supabase.com") ?? Boolean(rawDbUrl && rawDbUrl.includes(".pooler.supabase.com"));
+    if (pooled && parsedUrl) {
+      parsedUrl.searchParams.delete("sslmode");
+    }
+    const connectionString = parsedUrl ? parsedUrl.href : pooled && rawDbUrl ? rawDbUrl.replace(/([?&])sslmode=[^&]*&?/g, "$1").replace(/[?&]$/, "") : rawDbUrl || void 0;
+    const poolConfig = connectionString ? {
+      connectionString,
+      ...pooled ? { ssl: { ca: supabase_ca_default, rejectUnauthorized: true } } : {}
+    } : {
       host: process.env["SQL_HOST"],
       user: process.env["SQL_USER"],
       password: process.env["SQL_PASSWORD"],
-      database: process.env["SQL_DB_NAME"],
-      connectionString: url?.href,
-      ...pooled ? { ssl: { ca: supabase_ca_default, rejectUnauthorized: true } } : {},
-      max: process.env.VERCEL ? 2 : 10,
+      database: process.env["SQL_DB_NAME"]
+    };
+    global._postgresPool = new Pool({
+      ...poolConfig,
+      max: process.env["VERCEL"] ? 2 : 10,
       idleTimeoutMillis: 1e4,
       connectionTimeoutMillis: 15e3
     });
@@ -778,6 +793,7 @@ var firebase_applet_config_default = {
 };
 
 // src/lib/firebase-admin.ts
+var projectId = process.env["FIREBASE_PROJECT_ID"] || process.env["VITE_FIREBASE_PROJECT_ID"] || firebase_applet_config_default.projectId;
 var keys = createRemoteJWKSet(new URL(
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
 ));
@@ -785,12 +801,13 @@ var adminAuth = {
   async verifyIdToken(token) {
     const { payload } = await jwtVerify(token, keys, {
       algorithms: ["RS256"],
-      issuer: "https://securetoken.google.com/" + firebase_applet_config_default.projectId,
-      audience: firebase_applet_config_default.projectId,
-      requiredClaims: ["exp", "iat", "sub", "auth_time"]
+      issuer: "https://securetoken.google.com/" + projectId,
+      audience: projectId,
+      requiredClaims: ["exp", "iat", "sub", "auth_time"],
+      clockTolerance: 60
     });
-    const now = Math.floor(Date.now() / 1e3);
-    if (!payload.sub || payload.sub.length > 128 || !payload.iat || payload.iat > now || typeof payload.auth_time !== "number" || payload.auth_time > now || typeof payload.email !== "string" || payload.email_verified !== true) {
+    const maxAllowedIssuedAt = Math.floor(Date.now() / 1e3) + 60;
+    if (!payload.sub || payload.sub.length > 128 || !payload.iat || payload.iat > maxAllowedIssuedAt || typeof payload.auth_time !== "number" || payload.auth_time > maxAllowedIssuedAt || typeof payload.email !== "string" || payload.email_verified !== true) {
       throw new Error("Invalid Firebase identity");
     }
     return { uid: payload.sub, email: payload.email, name: payload.name };
@@ -863,6 +880,26 @@ var __filename = fileURLToPath(import.meta.url);
 var __dirname = path.dirname(__filename);
 var app = express();
 var PORT = Number(process.env["PORT"] ?? 3e3);
+var configuredOrigins = (process.env["CORS_ALLOWED_ORIGINS"] ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+app.use("/api", (req, res, next) => {
+  const origin = req.headers.origin;
+  if (configuredOrigins.length > 0) {
+    if (origin && configuredOrigins.includes(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+    }
+  } else if (origin) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
+  next();
+});
 app.use(express.json({ limit: "1mb" }));
 function sendServerError(res, fallbackMessage, error) {
   if (error instanceof ConflictError) {
@@ -1268,19 +1305,43 @@ app.get("/api/django-files/", (_req, res) => {
     sendServerError(res, "Failed to load Django project files.", error);
   }
 });
+app.get("/api/health/", (_req, res) => {
+  res.status(200).json({
+    ok: true,
+    runtime: process.env["VERCEL"] ? "vercel" : "node",
+    hasDatabaseUrl: Boolean(process.env["DATABASE_URL"]),
+    hasSqlHost: Boolean(process.env["SQL_HOST"])
+  });
+});
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API endpoint not found." });
 });
+app.use(
+  (err, _req, res, _next) => {
+    console.error("Express middleware error:", err);
+    if (res.headersSent) return;
+    if (err instanceof SyntaxError && "body" in err) {
+      res.status(400).json({ error: "Invalid JSON request body." });
+      return;
+    }
+    res.status(500).json({ error: "Internal server error." });
+  }
+);
 async function startServer() {
   if (process.env["NODE_ENV"] !== "production") {
-    const { createServer: createViteServer } = await import("vite");
+    const vitePkg = "vite";
+    const { createServer: createViteServer } = await import(
+      /* @vite-ignore */
+      vitePkg
+    );
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa"
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, "dist");
+    const distFolder = "dist";
+    const distDir = path.resolve(__dirname, distFolder);
     app.use(express.static(distDir));
     app.get("*", (_req, res) => {
       res.sendFile(path.join(distDir, "index.html"));
@@ -1290,8 +1351,17 @@ async function startServer() {
     console.log(`CarePulse Healthcare Backend running on http://0.0.0.0:${PORT}`);
   });
 }
-var server_default = app;
+function handler(req, res) {
+  try {
+    return app(req, res);
+  } catch (err) {
+    console.error("Unhandled serverless invocation error:", err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: "Serverless function execution failed." });
+    }
+  }
+}
 if (!process.env.VERCEL) void startServer();
 export {
-  server_default as default
+  handler as default
 };

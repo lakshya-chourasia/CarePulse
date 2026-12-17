@@ -63,12 +63,12 @@ export function DjangoSourceView() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
       <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4">
         <h2 className="text-sm font-semibold text-slate-900 pb-3 border-b border-slate-200">
           django_backend/ ({files.length} files)
         </h2>
-        <div className="mt-3 space-y-1 max-h-[540px] overflow-y-auto">
+        <div className="mt-3 space-y-1 max-h-48 lg:max-h-[540px] overflow-y-auto">
           {files.map((file) => (
             <button
               key={file.path}
@@ -88,15 +88,15 @@ export function DjangoSourceView() {
       </aside>
 
       <section className="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-4">
-          <span className="text-xs font-mono font-semibold text-slate-800">
+        <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+          <span className="text-xs font-mono font-semibold text-slate-800 truncate min-w-0">
             django_backend/{currentFile?.path ?? ''}
           </span>
           <button
             type="button"
             onClick={handleCopy}
             disabled={!currentFile}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0"
           >
             {copied ? (
               <>
@@ -112,7 +112,7 @@ export function DjangoSourceView() {
           </button>
         </div>
 
-        <pre className="p-5 bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto max-h-[540px] leading-relaxed">
+        <pre className="p-4 sm:p-5 bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto max-h-[60dvh] lg:max-h-[540px] leading-relaxed">
           {currentFile?.content ?? ''}
         </pre>
       </section>
