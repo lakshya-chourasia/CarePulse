@@ -753,8 +753,7 @@ function validateMappingInput(body) {
 }
 
 // src/lib/firebase-admin.ts
-import { initializeApp, getApps, getApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 // firebase-applet-config.json
 var firebase_applet_config_default = {
@@ -770,10 +769,24 @@ var firebase_applet_config_default = {
 };
 
 // src/lib/firebase-admin.ts
-var adminApp = getApps().length ? getApp() : initializeApp({
-  projectId: firebase_applet_config_default.projectId
-});
-var adminAuth = getAuth(adminApp);
+var keys = createRemoteJWKSet(new URL(
+  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+));
+var adminAuth = {
+  async verifyIdToken(token) {
+    const { payload } = await jwtVerify(token, keys, {
+      algorithms: ["RS256"],
+      issuer: "https://securetoken.google.com/" + firebase_applet_config_default.projectId,
+      audience: firebase_applet_config_default.projectId,
+      requiredClaims: ["exp", "iat", "sub", "auth_time"]
+    });
+    const now = Math.floor(Date.now() / 1e3);
+    if (!payload.sub || payload.sub.length > 128 || !payload.iat || payload.iat > now || typeof payload.auth_time !== "number" || payload.auth_time > now || typeof payload.email !== "string" || payload.email_verified !== true) {
+      throw new Error("Invalid Firebase identity");
+    }
+    return { uid: payload.sub, email: payload.email, name: payload.name };
+  }
+};
 
 // src/middleware/auth.ts
 var requireAuth = async (req, res, next) => {
