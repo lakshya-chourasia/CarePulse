@@ -29,6 +29,8 @@ class Patient(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        if getattr(settings, 'SHARED_DATABASE', False):
+            db_table = 'patients'
         ordering = ['-created_at']
 
     def __str__(self):
@@ -56,6 +58,8 @@ class Doctor(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        if getattr(settings, 'SHARED_DATABASE', False):
+            db_table = 'doctors'
         ordering = ['name']
 
     def __str__(self):
@@ -83,6 +87,8 @@ class PatientDoctorMapping(models.Model):
     assigned_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        if getattr(settings, 'SHARED_DATABASE', False):
+            db_table = 'patient_doctor_mappings'
         ordering = ['-assigned_at']
         constraints = [
             models.UniqueConstraint(

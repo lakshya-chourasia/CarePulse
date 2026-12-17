@@ -13,6 +13,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/django-check",
+      "destination": "/api/django"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/handler"
     },
@@ -20,5 +24,10 @@
       "source": "/((?!api/|assets/|.*\\..*).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/django.py": {
+      "includeFiles": "django_backend/**"
+    }
+  }
 }
