@@ -860,7 +860,9 @@ function sendServerError(res, fallbackMessage, error) {
     res.status(409).json({ error: error.message });
     return;
   }
-  res.status(500).json({ error: fallbackMessage });
+  const cause = error?.cause?.cause;
+  const code = cause?.code || "UNKNOWN";
+  res.status(500).json({ error: fallbackMessage, code: /^[A-Z0-9_]{3,48}$/.test(code) ? code : "UNKNOWN" });
 }
 app.post("/api/auth/register/", async (req, res) => {
   const parsed = validateRegisterInput(req.body);

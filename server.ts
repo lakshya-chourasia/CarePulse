@@ -54,7 +54,9 @@ function sendServerError(res: Response, fallbackMessage: string, error: unknown)
     res.status(409).json({ error: error.message });
     return;
   }
-  res.status(500).json({ error: fallbackMessage });
+  const cause = (error as {cause?: {cause?: {code?:string}}})?.cause?.cause;
+  const code = cause?.code || 'UNKNOWN';
+  res.status(500).json({ error: fallbackMessage, code: /^[A-Z0-9_]{3,48}$/.test(code) ? code : 'UNKNOWN' });
 }
 
 // ---------------------------------------------------------------------------
